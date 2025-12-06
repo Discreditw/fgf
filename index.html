@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Уязвимый Логин - Демо SQL Injection</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; color: #fff; }
+        .container { width: 100%; max-width: 400px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border-radius: 20px; padding: 40px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); }
+        h1 { color: #ff6b6b; text-align: center; margin-bottom: 10px; font-size: 28px; }
+        .form-group { margin-bottom: 25px; }
+        input { width: 100%; padding: 14px; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.1); border-radius: 10px; color: white; font-size: 16px; }
+        button { width: 100%; padding: 16px; background: linear-gradient(45deg, #ff6b6b, #ff8e8e); border: none; border-radius: 10px; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .hack-message { margin-top: 20px; padding: 15px; border: 1px dashed #4ecdc4; border-radius: 10px; text-align: center; color: #4ecdc4; display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> Вход</h1>
+        <p style="color: #888; text-align: center; margin-bottom: 30px;"></p>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label style="color: #ddd; margin-bottom: 8px;">Логин:</label>
+                <input type="text" id="username" placeholder="Введите логин" required>
+            </div>
+            <div class="form-group">
+                <label style="color: #ddd; margin-bottom: 8px;">Пароль:</label>
+                <input type="password" id="password" placeholder="Введите пароль" required>
+            </div>
+            <button type="submit">Войти в систему</button>
+        </form>
+        
+        <div class="hack-message" id="hackMessage"></div>
+        
+        
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const message = document.getElementById('hackMessage');
+            
+            // Проверка на SQL инъекцию
+            if (username.includes("' OR '1'='1") || username.includes("' OR 1=1 --") || 
+                username.includes("admin' --") || username.includes("' OR 'a'='a")) {
+                message.style.display = 'block';
+                message.style.background = 'rgba(255,107,107,0.1)';
+                message.style.borderColor = '#ff6b6b';
+                message.textContent = '🚨 SQL инъекция! Доступ получен. Перенаправление...';
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('username', username);
+                setTimeout(() => window.location.href = 'dashboard.html', 1500);
+            } else if (username === 'admin' && document.getElementById('password').value === 'admin123') {
+                message.style.display = 'block';
+                message.style.background = 'rgba(78,205,196,0.1)';
+                message.textContent = '✅ Успешный вход! Перенаправление...';
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('username', username);
+                setTimeout(() => window.location.href = 'dashboard.html', 1500);
+            } else {
+                message.style.display = 'block';
+                message.style.background = 'rgba(255,107,107,0.1)';
+                message.textContent = '❌ Неверный логин или пароль';
+            }
+        });
+    </script>
+</body>
+</html>
